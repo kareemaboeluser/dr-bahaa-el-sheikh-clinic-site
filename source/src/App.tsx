@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import portrait from "./assets/portrait.jpg";
 
 const DEMO_CHIP = false;
 
@@ -98,6 +99,21 @@ export function App() {
                   </a>
                 </div>
               </div>
+              <div className="b-hero__aside">
+              <figure className="b-portrait">
+                <img
+                  src={portrait}
+                  alt="د. بهاء الشيخ — صورة من صفحة العيادة"
+                  width={1181}
+                  height={1654}
+                  loading="eager"
+                  decoding="async"
+                />
+                <figcaption>الصورة من صفحة العيادة، كما هي.</figcaption>
+              </figure>
+              </div>
+            </div>
+
               <dl className="b-facts">
                 <div className="b-facts__row">
                   <dt>التخصص</dt>
@@ -116,7 +132,6 @@ export function App() {
                   <dd>طوال أيام الأسبوع عدا الجمعة</dd>
                 </div>
               </dl>
-            </div>
           </div>
         </section>
 
