@@ -1,318 +1,318 @@
-import { useEffect, useRef } from 'react';
-import portrait from './photos/portrait.jpg';
-import calm from './photos/calm.jpg';
-import logo from './photos/logo.png';
+import React, { useEffect } from "react";
 
-const WA = 'https://wa.me/201111876876?text=' + encodeURIComponent('السلام عليكم، أرغب في حجز موعد مع د. بهاء الشيخ.');
-const MAP_ZAYED = 'https://maps.app.goo.gl/avRAiNDgR4Fm3ouVA';
-const MAP_OCT = 'https://maps.app.goo.gl/vuZeQp61mLJxxtjXA';
+const DEMO_CHIP = false;
 
-const services = [
-    { ar: 'استشارة طبية', en: 'Medical consultation' },
-    { ar: 'جلسة علاجية', en: 'Therapy session' },
-    { ar: 'كشف بالعيادة', en: 'Clinic visit' },
-    { ar: 'جلسات أونلاين', en: 'Online sessions' },
+const PHONE_DISPLAY = "0111 187 6876";
+const PHONE_HREF = "tel:+201111876876";
+const WA_HREF = "https://wa.me/201111876876";
+const MAIL = "drbahaa2020@outlook.com";
+
+const SERVICES = [
+  { n: "01", ar: "استشارة طبية", en: "Medical consultation" },
+  { n: "02", ar: "جلسة علاجية", en: "Therapy session" },
+  { n: "03", ar: "كشف بالعيادة", en: "Clinic visit" },
+  { n: "04", ar: "جلسات أونلاين", en: "Online sessions" },
 ];
 
-function Orb() {
-    const ref = useRef<HTMLCanvasElement | null>(null);
-    useEffect(() => {
-        const cv = ref.current;
-        if (!cv) return;
-        const ctx = cv.getContext('2d');
-        if (!ctx) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        let w = 0;
-        let h = 0;
-        let raf = 0;
-        const N = 640;
-        const pts: { x: number; y: number; z: number }[] = [];
-        for (let i = 0; i < N; i++) {
-            const y = 1 - (i / (N - 1)) * 2;
-            const r = Math.sqrt(Math.max(0, 1 - y * y));
-            const th = i * 2.399963;
-            pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r });
-        }
-        const ring: { x: number; y: number; z: number }[] = [];
-        for (let i = 0; i < 96; i++) {
-            const a = (i / 96) * Math.PI * 2;
-            ring.push({ x: Math.cos(a), y: 0, z: Math.sin(a) });
-        }
-        const resize = () => {
-            const rect = cv.getBoundingClientRect();
-            w = rect.width;
-            h = rect.height;
-            cv.width = Math.round(w * dpr);
-            cv.height = Math.round(h * dpr);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resize();
-        window.addEventListener('resize', resize);
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const project = (p: { x: number; y: number; z: number }, a: number, b: number, cx: number, cy: number, R: number) => {
-            const ca = Math.cos(a);
-            const sa = Math.sin(a);
-            const cb = Math.cos(b);
-            const sb = Math.sin(b);
-            const x1 = p.x * ca - p.z * sa;
-            const z1 = p.x * sa + p.z * ca;
-            const y1 = p.y * cb - z1 * sb;
-            const z2 = p.y * sb + z1 * cb;
-            const k = 1 / (1.75 - z2 * 0.62);
-            return { sx: cx + x1 * R * k * 1.72, sy: cy + y1 * R * k * 1.72, z: z2, k };
-        };
-        const draw = (t: number) => {
-            const a = reduce ? 0.7 : t / 11000;
-            const b = reduce ? 0.22 : 0.26 + Math.sin(t / 9000) * 0.3;
-            ctx.clearRect(0, 0, w, h);
-            const cx = w / 2;
-            const cy = h / 2;
-            const R = Math.min(w, h) * 0.47;
-            for (let ring_i = 0; ring_i < 3; ring_i++) {
-                const tilt = 0.5 + ring_i * 0.55;
-                ctx.beginPath();
-                ring.forEach((p, i) => {
-                    const p2 = { x: p.x, y: p.y * Math.cos(tilt) - p.z * Math.sin(tilt), z: p.y * Math.sin(tilt) + p.z * Math.cos(tilt) };
-                    const q = project(p2, a * 0.6, b, cx, cy, R * 1.06);
-                    if (i === 0) ctx.moveTo(q.sx, q.sy);
-                    else ctx.lineTo(q.sx, q.sy);
-                });
-                ctx.closePath();
-                ctx.strokeStyle = ring_i === 1 ? 'rgba(232,96,84,0.34)' : 'rgba(160,196,255,0.26)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-            }
-            const proj = pts.map((p) => project(p, a, b, cx, cy, R));
-            proj.sort((p, q) => p.z - q.z);
-            proj.forEach((p, i) => {
-                const depth = (p.z + 1) / 2;
-                const rr = 0.9 + depth * 2.5;
-                ctx.beginPath();
-                ctx.arc(p.sx, p.sy, rr, 0, Math.PI * 2);
-                ctx.fillStyle =
-                    i % 19 === 0
-                        ? 'rgba(238,104,90,' + (0.4 + depth * 0.6).toFixed(3) + ')'
-                        : 'rgba(186,212,255,' + (0.2 + depth * 0.62).toFixed(3) + ')';
-                ctx.fill();
-            });
-            if (!reduce) raf = requestAnimationFrame(draw);
-        };
-        if (reduce) draw(0);
-        else raf = requestAnimationFrame(draw);
-        return () => {
-            cancelAnimationFrame(raf);
-            window.removeEventListener('resize', resize);
-        };
-    }, []);
-    return <canvas className="bh-orb" ref={ref} aria-hidden="true" />;
-}
+const BRANCHES = [
+  {
+    city: "الشيخ زايد",
+    lines: ["المحور المركزي — توين تاور، مبنى C، الدور الثالث، رقم N", "المصري ميديكال سنتر"],
+    note: "خط مباشر أيام الاثنين والخميس: 0101 126 9078",
+  },
+  {
+    city: "٦ أكتوبر",
+    lines: ["المحور المركزي — برج الأطباء (١)، الدور الثاني", "بروكير كلينك"],
+    note: "الحجز الموحّد عبر سكرتارية العيادة",
+  },
+];
 
 export function App() {
-    return (
-        <div className="bh-page">
-            <div className="bh-grain" aria-hidden="true" />
+  useEffect(() => {
+    document.documentElement.classList.add("anim");
+  }, []);
 
-            <header className="bh-top">
-                <div className="bh-top__inner">
-                    <a className="bh-brand" href="#top">
-                        <img className="bh-brand__logo" src={logo} alt="شعار عيادة د. بهاء الشيخ" />
-                        <span className="bh-brand__txt">
-                            <strong>د. بهاء الشيخ</strong>
-                            <em>مخ وأعصاب وطب نفسي</em>
-                        </span>
-                    </a>
-                    <nav className="bh-nav">
-                        <a href="#services">الخدمات</a>
-                        <a href="#branches">العيادات</a>
-                        <a href="#hours">المواعيد</a>
-                        <a href="#contact">التواصل</a>
-                    </nav>
-                    <a className="bh-call" href={'tel:' + '01111876876'}>
-                        <span className="bh-num">0111 187 6876</span>
-                    </a>
-                </div>
-            </header>
+  return (
+    <div className="b" dir="rtl">
+      <svg className="b-grain" aria-hidden="true" focusable="false">
+        <filter id="b-noise">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#b-noise)" />
+      </svg>
 
-            <main id="top">
-                <section className="bh-hero">
-                    <div className="bh-hero__glow" aria-hidden="true" />
-                    <div className="bh-hero__inner">
-                        <div className="bh-hero__text">
-                            <p className="bh-eyebrow">عيادة الطب النفسي — الشيخ زايد و٦ أكتوبر</p>
-                            <h1 className="bh-h1">
-                                <span className="bh-h1__line">عيادة</span>
-                                <span className="bh-h1__line bh-h1__line--big">د. بهاء الشيخ</span>
-                            </h1>
-                            <p className="bh-role">أخصائي المخ والأعصاب والطب النفسي</p>
-                            <p className="bh-cred">عضو الجمعية الأمريكية للطب النفسي</p>
-                            <p className="bh-lede">
-                                استشارة طبية وجلسات علاجية، في العيادة أو أونلاين. الحجز والاستفسار عبر سكرتارية
-                                العيادة على الرقم الموضح بالأسفل.
-                            </p>
-                            <div className="bh-cta">
-                                <a className="bh-btn bh-btn--solid" href={WA}>
-                                    احجز على واتساب
-                                </a>
-                                <a className="bh-btn bh-btn--ghost" href="tel:01111876876">
-                                    اتصل: <span className="bh-num">0111 187 6876</span>
-                                </a>
-                            </div>
-                            <p className="bh-fine">صفحة تعريفية غير رسمية — لا تُجمع أي بيانات ولا يتم حجز مواعيد من هنا.</p>
-                        </div>
+      <a className="b-skip" href="#main">
+        تخطَّ إلى المحتوى
+      </a>
 
-                        <div className="bh-hero__stage">
-                            <Orb />
-                            <figure className="bh-arch">
-                                <img src={portrait} alt="صورة د. بهاء الشيخ من صفحة العيادة الرسمية" />
-                                <figcaption>
-                                    <strong>د. بهاء الشيخ</strong>
-                                    <span>أخصائي المخ والأعصاب والطب النفسي</span>
-                                </figcaption>
-                            </figure>
-                        </div>
-                    </div>
-                    <div className="bh-ticker" aria-hidden="true">
-                        <div className="bh-ticker__track">
-                            <span>استشارة طبية</span><i />
-                            <span>جلسة علاجية</span><i />
-                            <span>كشف بالعيادة</span><i />
-                            <span>جلسات أونلاين</span><i />
-                            <span>الشيخ زايد</span><i />
-                            <span>٦ أكتوبر</span><i />
-                            <span>استشارة طبية</span><i />
-                            <span>جلسة علاجية</span><i />
-                            <span>كشف بالعيادة</span><i />
-                            <span>جلسات أونلاين</span><i />
-                            <span>الشيخ زايد</span><i />
-                            <span>٦ أكتوبر</span><i />
-                        </div>
-                    </div>
-                </section>
-
-                <section className="bh-services" id="services">
-                    <div className="bh-wrap">
-                        <div className="bh-sec-head">
-                            <p className="bh-kicker">الخدمات</p>
-                            <h2 className="bh-h2">أربع طرق للبدء</h2>
-                            <p className="bh-sec-note">
-                                الخدمات الأربع كما هي منشورة على صفحة العيادة. التفاصيل والمدة والسعر تُحدد مع
-                                السكرتارية عند الحجز.
-                            </p>
-                        </div>
-                        <ul className="bh-cards">
-                            {services.map((s, i) => (
-                                <li className="bh-card" key={s.ar}>
-                                    <span className="bh-card__num">{String(i + 1).padStart(2, '0')}</span>
-                                    <h3 className="bh-card__ar">{s.ar}</h3>
-                                    <p className="bh-card__en">{s.en}</p>
-                                    <span className="bh-card__rule" aria-hidden="true" />
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
-
-                <section className="bh-quiet" aria-label="صورة من صفحة العيادة">
-                    <div className="bh-quiet__img">
-                        <img src={calm} alt="صورة زهرة الهندباء من صفحة العيادة الرسمية" />
-                    </div>
-                    <div className="bh-quiet__txt">
-                        <p className="bh-kicker">خطوة أولى</p>
-                        <h2 className="bh-h2 bh-h2--light">الحجز يبدأ بمكالمة واحدة</h2>
-                        <p>
-                            سكرتارية العيادة هي المسؤولة عن المواعيد في الفرعين، وعن تحديد ما إذا كان الموعد
-                            بالعيادة أو أونلاين.
-                        </p>
-                        <a className="bh-btn bh-btn--light" href={WA}>
-                            راسل العيادة على واتساب
-                        </a>
-                    </div>
-                </section>
-
-                <section className="bh-branches" id="branches">
-                    <div className="bh-wrap">
-                        <div className="bh-sec-head">
-                            <p className="bh-kicker">العيادات</p>
-                            <h2 className="bh-h2">فرعان</h2>
-                        </div>
-                        <div className="bh-branch-grid">
-                            <article className="bh-branch">
-                                <h3>الشيخ زايد</h3>
-                                <p className="bh-branch__addr">
-                                    المحور المركزي — توين تاور، مبنى C، الدور الثالث، رقم N
-                                    <br />
-                                    (المصري ميديكال سنتر)
-                                </p>
-                                <a className="bh-link" href={MAP_ZAYED} target="_blank" rel="noreferrer">
-                                    الموقع على خرائط جوجل
-                                </a>
-                            </article>
-                            <article className="bh-branch">
-                                <h3>٦ أكتوبر</h3>
-                                <p className="bh-branch__addr">
-                                    المحور المركزي — برج الأطباء (١)، الدور الثاني
-                                    <br />
-                                    (بروكير كلينك)
-                                </p>
-                                <a className="bh-link" href={MAP_OCT} target="_blank" rel="noreferrer">
-                                    الموقع على خرائط جوجل
-                                </a>
-                            </article>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="bh-hours" id="hours">
-                    <div className="bh-wrap bh-hours__inner">
-                        <div>
-                            <p className="bh-kicker">المواعيد</p>
-                            <h2 className="bh-h2">مفتوح طوال أيام الأسبوع</h2>
-                        </div>
-                        <div className="bh-hours__card">
-                            <p className="bh-hours__big">عدا الجمعة</p>
-                            <p className="bh-hours__note">
-                                هذا كل ما تنشره صفحة العيادة عن المواعيد. يُفضّل تأكيد اليوم والساعة هاتفيًا
-                                قبل الحضور.
-                            </p>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="bh-contact" id="contact">
-                    <div className="bh-wrap">
-                        <div className="bh-sec-head">
-                            <p className="bh-kicker">التواصل</p>
-                            <h2 className="bh-h2">الحجز والاستفسار</h2>
-                        </div>
-                        <div className="bh-contact__grid">
-                            <a className="bh-tile" href={WA}>
-                                <span className="bh-tile__k">واتساب — الحجز</span>
-                                <strong>0111 187 6876</strong>
-                                <em>سكرتارية العيادة</em>
-                            </a>
-                            <a className="bh-tile" href="tel:01111876876">
-                                <span className="bh-tile__k">اتصال</span>
-                                <strong>0111 187 6876</strong>
-                                <em>سكرتارية العيادة</em>
-                            </a>
-                            <a className="bh-tile" href="tel:01011269078">
-                                <span className="bh-tile__k">الشيخ زايد — الاثنين والخميس</span>
-                                <strong>0101 126 9078</strong>
-                                <em>الرقم المنشور مع عنوان الفرع</em>
-                            </a>
-                            <a className="bh-tile" href="mailto:drbahaa2020@outlook.com">
-                                <span className="bh-tile__k">البريد الإلكتروني</span>
-                                <strong className="bh-tile__mail">drbahaa2020@outlook.com</strong>
-                                <em>من صفحة العيادة</em>
-                            </a>
-                        </div>
-                    </div>
-                </section>
-            </main>
-
-            <footer className="bh-foot">
-                <p>صفحة تعريفية غير رسمية — الصور والشعار من صفحة العيادة الرسمية.</p>
-            </footer>
+      <header className="b-top">
+        <div className="b-wrap b-top__in">
+          <div className="b-top__brand">
+            <span className="b-top__name">د. بهاء الشيخ</span>
+            <span className="b-top__role">مخ وأعصاب وطب نفسي</span>
+          </div>
+          <div className="b-top__act">
+            {DEMO_CHIP && <span className="b-chip">نسخة تجريبية</span>}
+            <a className="b-link" href="#contact">
+              الحجز والاستفسار
+            </a>
+            <a className="b-tel" href={PHONE_HREF} dir="ltr">
+              {PHONE_DISPLAY}
+            </a>
+          </div>
         </div>
-    );
+        <div className="b-wrap">
+          <div className="b-rule" />
+        </div>
+      </header>
+
+      <main id="main">
+        {/* ---------- hero: asymmetric, type-led, two blocks that close together ---------- */}
+        <section className="b-hero">
+          <div className="b-wrap">
+            <p className="b-kicker">عيادة الطب النفسي · الشيخ زايد و٦ أكتوبر</p>
+            <h1 className="b-h1">
+              <span className="b-mask">
+                <span>د. بهاء</span>
+              </span>
+              <span className="b-mask">
+                <span>الشيخ</span>
+              </span>
+            </h1>
+            <div className="b-hero__row">
+              <div className="b-hero__lead">
+                <p className="b-role-line">أخصائي المخ والأعصاب والطب النفسي</p>
+                <p className="b-lead">
+                  استشارة طبية وجلسات علاجية، في العيادة أو أونلاين. الحجز والاستفسار عبر سكرتارية العيادة على الرقم
+                  الموضح بالأسفل.
+                </p>
+                <div className="b-hero__act">
+                  <a className="b-btn" href={WA_HREF} rel="noopener">
+                    احجز على واتساب
+                  </a>
+                  <a className="b-btn b-btn--ghost" href={PHONE_HREF}>
+                    اتصل: <span dir="ltr">{PHONE_DISPLAY}</span>
+                  </a>
+                </div>
+              </div>
+              <dl className="b-facts">
+                <div className="b-facts__row">
+                  <dt>التخصص</dt>
+                  <dd>المخ والأعصاب والطب النفسي</dd>
+                </div>
+                <div className="b-facts__row">
+                  <dt>العضوية</dt>
+                  <dd>عضو الجمعية الأمريكية للطب النفسي</dd>
+                </div>
+                <div className="b-facts__row">
+                  <dt>الفرعان</dt>
+                  <dd>الشيخ زايد — ٦ أكتوبر</dd>
+                </div>
+                <div className="b-facts__row">
+                  <dt>المواعيد</dt>
+                  <dd>طوال أيام الأسبوع عدا الجمعة</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 01 · about: sticky margin note against a prose column ---------- */}
+        <section className="b-chapter" id="about">
+          <div className="b-wrap b-chapter__in">
+            <aside className="b-note">
+              <span className="b-note__num" dir="ltr">
+                01
+              </span>
+              <span className="b-note__label">عن العيادة</span>
+              <span className="b-note__line">صفحة تعريفية</span>
+            </aside>
+            <div className="b-body">
+              <h2 className="b-h2">
+                <span className="b-mask">
+                  <span>عيادة تجمع المخ والأعصاب والطب النفسي في مكان واحد.</span>
+                </span>
+              </h2>
+              <div className="b-prose">
+                <p>
+                  يعمل د. بهاء الشيخ في تخصص المخ والأعصاب والطب النفسي، ويستقبل المرضى في فرعين على المحور المركزي: فرع
+                  الشيخ زايد وفرع ٦ أكتوبر. الحجز في الفرعين يمرّ عبر سكرتارية العيادة، وهي التي تحدد ما إذا كان الموعد
+                  بالعيادة أو أونلاين.
+                </p>
+                <p>
+                  الصفحة تعرض الخدمات الأربع كما تنشرها العيادة، وأرقام التواصل وعناوين الفرعين. أما تفاصيل الجلسة ومدتها
+                  وتكلفتها فتُحدَّد مع السكرتارية عند الحجز، وليست منشورة هنا.
+                </p>
+              </div>
+              <div className="b-rule b-rule--body" />
+              <p className="b-fine">
+                هذه صفحة تعريفية غير رسمية، أُعدّت للعرض فقط. لا تُجمع أي بيانات، ولا يتم حجز مواعيد من هنا.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 02 · services as four typographic blocks ---------- */}
+        <section className="b-chapter b-chapter--services" id="services">
+          <div className="b-wrap b-chapter__in">
+            <aside className="b-note">
+              <span className="b-note__num" dir="ltr">
+                02
+              </span>
+              <span className="b-note__label">الخدمات</span>
+              <span className="b-note__line">أربع طرق للبدء</span>
+            </aside>
+            <div className="b-body">
+              <h2 className="b-h2">
+                <span className="b-mask">
+                  <span>الخدمات الأربع كما هي منشورة.</span>
+                </span>
+              </h2>
+              <div className="b-grid">
+                {SERVICES.map((s) => (
+                  <article className="b-svc" key={s.n}>
+                    <span className="b-svc__num" dir="ltr">
+                      {s.n}
+                    </span>
+                    <h3 className="b-svc__ar">{s.ar}</h3>
+                    <span className="b-svc__en" dir="ltr">
+                      {s.en}
+                    </span>
+                  </article>
+                ))}
+              </div>
+              <p className="b-fine">
+                المدة والسعر لا تنشرهما صفحة العيادة، وليس في هذه الصفحة أي رقم من عندها.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- pull quote: one published sentence, set large ---------- */}
+        <section className="b-pull" aria-label="من صفحة العيادة">
+          <div className="b-wrap">
+            <blockquote className="b-pull__q">
+              <span className="b-pull__mark" aria-hidden="true">
+                «
+              </span>
+              الحجز يبدأ بمكالمة واحدة، وسكرتارية العيادة هي المسؤولة عن المواعيد في الفرعين.
+            </blockquote>
+            <p className="b-pull__src">من صفحة العيادة</p>
+          </div>
+        </section>
+
+        {/* ---------- 03 · branches as a ledger ---------- */}
+        <section className="b-chapter" id="clinics">
+          <div className="b-wrap b-chapter__in">
+            <aside className="b-note">
+              <span className="b-note__num" dir="ltr">
+                03
+              </span>
+              <span className="b-note__label">العيادات</span>
+              <span className="b-note__line">فرعان</span>
+            </aside>
+            <div className="b-body">
+              <h2 className="b-h2">
+                <span className="b-mask">
+                  <span>فرعان على المحور المركزي.</span>
+                </span>
+              </h2>
+              <div className="b-branches">
+                {BRANCHES.map((br) => (
+                  <div className="b-branch" key={br.city}>
+                    <h3 className="b-branch__city">{br.city}</h3>
+                    {br.lines.map((l) => (
+                      <p className="b-branch__line" key={l}>
+                        {l}
+                      </p>
+                    ))}
+                    <p className="b-branch__note">{br.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 04 · hours ---------- */}
+        <section className="b-chapter" id="hours">
+          <div className="b-wrap b-chapter__in">
+            <aside className="b-note">
+              <span className="b-note__num" dir="ltr">
+                04
+              </span>
+              <span className="b-note__label">المواعيد</span>
+              <span className="b-note__line">كما هي منشورة</span>
+            </aside>
+            <div className="b-body">
+              <p className="b-hours">مفتوح طوال أيام الأسبوع — عدا الجمعة</p>
+              <p className="b-fine">
+                هذا كل ما تنشره صفحة العيادة عن المواعيد. يُفضَّل تأكيد اليوم والساعة هاتفيًا قبل الحضور.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 05 · contact ---------- */}
+        <section className="b-chapter b-chapter--contact" id="contact">
+          <div className="b-wrap b-chapter__in">
+            <aside className="b-note">
+              <span className="b-note__num" dir="ltr">
+                05
+              </span>
+              <span className="b-note__label">التواصل</span>
+              <span className="b-note__line">الحجز والاستفسار</span>
+            </aside>
+            <div className="b-body">
+              <h2 className="b-h2">
+                <span className="b-mask">
+                  <span>سكرتارية العيادة.</span>
+                </span>
+              </h2>
+              <ul className="b-contact">
+                <li>
+                  <span className="b-contact__k">واتساب — الحجز</span>
+                  <a className="b-contact__v" href={WA_HREF} rel="noopener" dir="ltr">
+                    {PHONE_DISPLAY}
+                  </a>
+                </li>
+                <li>
+                  <span className="b-contact__k">اتصال</span>
+                  <a className="b-contact__v" href={PHONE_HREF} dir="ltr">
+                    {PHONE_DISPLAY}
+                  </a>
+                </li>
+                <li>
+                  <span className="b-contact__k">الشيخ زايد — الاثنين والخميس</span>
+                  <a className="b-contact__v" href="tel:+201011269078" dir="ltr">
+                    0101 126 9078
+                  </a>
+                </li>
+                <li>
+                  <span className="b-contact__k">البريد الإلكتروني</span>
+                  <a className="b-contact__v" href={`mailto:${MAIL}`} dir="ltr">
+                    {MAIL}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="b-foot">
+        <div className="b-wrap">
+          <div className="b-rule" />
+          <div className="b-foot__in">
+            <p>د. بهاء الشيخ — مخ وأعصاب وطب نفسي · الشيخ زايد و٦ أكتوبر</p>
+            <p className="b-fine">
+              صفحة تعريفية غير رسمية، غير تابعة للعيادة. المحتوى مأخوذ من صفحة العيادة المنشورة، والصور والشعار من عند
+              العيادة لم تُستخدم هنا.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 }
