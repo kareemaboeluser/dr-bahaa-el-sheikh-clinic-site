@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import portrait from "./assets/portrait.jpg";
+import logo from "./assets/logo.png";
 
 const DEMO_CHIP = false;
 
@@ -52,6 +53,7 @@ export function App() {
       <header className="b-top">
         <div className="b-wrap b-top__in">
           <div className="b-top__brand">
+            <img className="b-top__logo" src={logo} alt="" width={40} height={40} />
             <span className="b-top__name">د. بهاء الشيخ</span>
             <span className="b-top__role">مخ وأعصاب وطب نفسي</span>
           </div>
