@@ -5,3 +5,5 @@
 .b-kicker{letter-spacing:normal!important}
 .b-note__line{letter-spacing:normal!important}
 .b-pull__src{letter-spacing:normal!important}
+/* qa-typo: Arabic labels never take letter-spacing */
+dt, figcaption{letter-spacing:normal!important}
