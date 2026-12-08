@@ -7,3 +7,6 @@
 .b-pull__src{letter-spacing:normal!important}
 /* qa-typo: Arabic labels never take letter-spacing */
 dt, figcaption{letter-spacing:normal!important}
+
+/* arabic tracking: elements measured live with non-zero tracking */
+.b-contact__k{letter-spacing:normal!important}
